@@ -1,0 +1,4 @@
+# One regular expression per line, matched case-insensitively against public text.
+# Lines starting with # are ignored. Copy to private-patterns.txt (gitignored).
+/home/\w+
+\bjob[ _-]?id\b
