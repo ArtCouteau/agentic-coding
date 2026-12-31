@@ -7,8 +7,9 @@ instructions, installed as symlinks into `~/.claude`.
 
 Most skills started as a cherry-pick from Matt Pocock's
 [skills](https://github.com/mattpocock/skills) (MIT licence). I am adapting
-them to my own work: scientific Python codes, where a design must be agreed
-before it is built and correctness is checked against physics.
+them to my own work: scientific Python codes, written by one person or a few,
+where the priorities are, in order, validation and reproducibility, clarity,
+then performance.
 
 | Skill | Origin |
 |---|---|
@@ -18,23 +19,40 @@ before it is built and correctness is checked against physics.
 | `to-spec` | [engineering/to-spec](https://github.com/mattpocock/skills/tree/main/skills/engineering/to-spec) |
 | `to-tickets` | [engineering/to-tickets](https://github.com/mattpocock/skills/tree/main/skills/engineering/to-tickets) |
 | `implement-spec` | [engineering/implement-spec](https://github.com/mattpocock/skills/tree/main/skills/engineering/implement-spec) |
-| `tdd` | [engineering/tdd](https://github.com/mattpocock/skills/tree/main/skills/engineering/tdd) |
+| `verify` | replaces [engineering/tdd](https://github.com/mattpocock/skills/tree/main/skills/engineering/tdd) |
 | `retrospective` | [engineering/retro](https://github.com/mattpocock/skills/tree/main/skills/engineering/retro) |
 | `setup-skills` | [engineering/setup-matt-pocock-skills](https://github.com/mattpocock/skills/tree/main/skills/engineering/setup-matt-pocock-skills) |
 | `writing-for-agents` | [productivity/writing-for-agents](https://github.com/mattpocock/skills/tree/main/skills/productivity/writing-for-agents) |
-| `implement-ticket`, `bro` | mine |
+| `implement-ticket`, `review-science`, `review-style`, `prior-art-code`, `prior-art-literature`, `bro` | mine |
 
 ## Workflow
 
 1. `grilling` / `grill-with-docs`: the agent interviews me on a design until
    every decision is explicit, and updates the glossary, notation and ADRs.
-2. `to-spec`: the agreed design becomes a specification in a GitHub issue.
-3. `to-tickets`: the specification is split into sub-issues, each a single
-   task with a self-contained goal and its blockers.
-4. `implement-ticket` / `implement-spec`: each ticket is built test-first
-   (`tdd`) on its own branch and reviewed in a pull request.
-5. `retrospective`: after a session, proposals to improve the skills
+   When it runs in circles, `prior-art-code` and `prior-art-literature` look
+   for how other codebases and papers solved the same problem.
+2. `to-spec`: the agreed design becomes a specification in a GitHub issue:
+   equations, design as code, and a table of physical checks with their
+   tolerances.
+3. `to-tickets`: the specification is split into sub-issues, each with its
+   check, its blockers and its effect on existing results (`identical`,
+   `round-off` or `changed`).
+4. `implement-ticket` / `implement-spec`: an agent builds each ticket with
+   `verify`: write the check, see it fail, implement, then break the physics
+   on purpose to prove that the check catches it.
+5. Review, in order: the repo's scripts; `code-review` (built into Claude
+   Code) for bugs and `review-science` for the physics; then `review-style`
+   for consistency. The result is a pull request.
+6. `retrospective`: after a session, proposals to improve the skills
    themselves.
+
+## Rules, preferences and scripts
+
+The skills are the same in every repo; the rules belong to each repo. What a
+script can check is a hook. A design choice is a preference with its reason in
+`CODING_STANDARDS.md`, so that an agent can still argue for a better one.
+`setup-skills` copies starter standards, hooks and checks into a new repo,
+which then owns them.
 
 ## Hooks
 
@@ -51,4 +69,5 @@ Both run as `PreToolUse` hooks on Bash, registered in `~/.claude/settings.json`.
 
     ./install.sh
 
-The script symlinks the skills, hooks and `global/CLAUDE.md` into `~/.claude`.
+The script symlinks the skills, hooks and `global/CLAUDE.md` into `~/.claude`,
+and removes the links of skills that no longer exist here.

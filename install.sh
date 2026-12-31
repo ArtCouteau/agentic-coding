@@ -3,6 +3,13 @@ set -euo pipefail
 repo="$(cd "$(dirname "$(realpath "$0")")" && pwd)"
 
 mkdir -p ~/.claude/skills ~/.claude/hooks
+# Drop the links of skills this repo renamed or removed.
+for link in ~/.claude/skills/*; do
+  if [ -L "$link" ] && [ ! -e "$link" ] && [[ "$(readlink "$link")" == "$repo"/skills/* ]]; then
+    rm "$link"
+  fi
+done
+
 for d in "$repo"/skills/*/; do
   ln -sfn "$d" ~/.claude/skills/"$(basename "$d")"
 done

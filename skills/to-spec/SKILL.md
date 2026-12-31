@@ -4,72 +4,65 @@ description: "Turn the current conversation into a spec and publish it to the pr
 disable-model-invocation: true
 ---
 
-This skill takes the current conversation context and codebase understanding and produces a spec. Do NOT interview the user; just synthesize what you already know.
+Turn the conversation and your knowledge of the codebase into a spec. The decisions are already made: synthesise them, without a new interview.
 
 Issues live in GitHub (see the `## Agent skills` section of `CLAUDE.md` and `docs/agents/issue-tracker.md`). If they are missing, tell the user to run `/setup-skills`.
 
 ## Process
 
-1. Explore the repo to understand the current state of the codebase, if you haven't already. Use the project's domain glossary vocabulary throughout the spec, follow the conventions of its `NOTATION.md`, if any, and respect any ADRs in the area you're touching.
+1. Explore the area of the code, if you haven't already. Read `GLOSSARY.md`, `NOTATION.md`, `CODING_STANDARDS.md` and the ADRs of the area; use their terms and conventions throughout.
+2. Draft **Design** and **Verification** and show both to the user. A few well-chosen checks beat many: each row guards a claim that no other row guards. Wait for agreement.
+3. Write the spec from the template, check it against **Public writing** in `~/.claude/CLAUDE.md` (its rule on research exposure above all), publish it as one GitHub issue labelled `ready-for-agent`, and report its number and URL.
 
-2. Sketch out the seams at which you're going to test the feature. Existing seams should be preferred to new ones. Use the highest seam possible. If new seams are needed, propose them at the highest point you can. The fewer seams across the codebase, the better - the ideal number is one.
-
-Check with the user that these seams match their expectations.
-
-3. Write the spec using the template below, check it against **Public writing** in `~/.claude/CLAUDE.md`, then publish it as one GitHub issue labelled `ready-for-agent`, and report its number and URL.
+Leave out a section that has nothing to say.
 
 <spec-template>
 
-## Problem Statement
+## Problem
 
-The problem that the user is facing, from the user's perspective.
+What cannot be computed, trusted or understood today, and why it matters.
 
 ## Solution
 
-The solution to the problem, from the user's perspective.
+What will be possible once this is done.
 
-## User Stories
+## Equations and numerics
 
-A LONG, numbered list of user stories. Each user story should be in the format of:
+- The equations solved or the quantities computed, following `NOTATION.md`
+- The discretisation: scheme, order, dealiasing, stability limit
+- The sign, normalisation and index conventions a reader could get wrong
+- The source of each: a DOI with the equation number, or the derivation itself
 
-1. As an <actor>, I want a <feature>, so that <benefit>
+## Design
 
-<user-story-example>
-1. As a mobile bank customer, I want to see balance on my accounts, so that I can make better informed decisions about my spending
-</user-story-example>
+The new or changed classes and functions as code: names, parents, signatures, and one example of use. No bodies and no file paths. Give the reason for each choice that departs from a preference of `CODING_STANDARDS.md`.
 
-This list of user stories should be extremely extensive and cover all aspects of the feature.
+A class that is not shown here is a question for the user, not a choice for the implementer.
 
-## Implementation Decisions
+## Verification
 
-A list of implementation decisions that were made. This can include:
+| Claim | Check | Reference | Tolerance and origin | Tier |
+|---|---|---|---|---|
+| Advection conserves energy | mean power of the term on a random velocity | 0 | 1e-12, round-off | fast |
 
-- The modules that will be built/modified
-- The interfaces of those modules that will be modified
-- Technical clarifications from the developer
-- Architectural decisions
-- Schema changes
-- API contracts
-- Specific interactions
+- Checks are of the kinds the `verify` skill allows: closed form or benchmark, conservation or identity, order of convergence, reproducibility.
+- Tiers follow cost: `fast` on every commit, `full` on every push, `validation` for the large grids the user runs by hand. Validation runs stay in this table and are never tickets.
+- Name what is checked once by hand and not kept as a test.
 
-Do NOT include specific file paths or code snippets. They may end up being outdated very quickly.
+## Effect on results
 
-Exception: if a prototype produced a snippet that encodes a decision more precisely than prose can (state machine, reducer, schema, type shape), inline it within the relevant decision and note briefly that it came from a prototype. Trim to the decision-rich parts, not a working demo, just the important bits.
+For the existing cases: `identical`, `round-off` or `changed`, with the reason and the cases concerned.
 
-## Testing Decisions
+## Performance
 
-A list of testing decisions that were made. Include:
+Only when the work touches the time loop, the transforms or the memory: the case on which time per step and peak memory are reported.
 
-- A description of what makes a good test (only test external behavior, not implementation details)
-- Which modules will be tested
-- Prior art for the tests (i.e. similar types of tests in the codebase)
+## Decisions
 
-## Out of Scope
+Other decisions made in the conversation, each with its reason and the option it rejected.
 
-A description of the things that are out of scope for this spec.
+## Out of scope
 
-## Further Notes
-
-Any further notes about the feature.
+What this spec leaves aside.
 
 </spec-template>
