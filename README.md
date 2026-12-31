@@ -56,18 +56,21 @@ which then owns them.
 
 ## Hooks
 
-- `guard-main.py`: blocks pushes to the main branch, force pushes, and
-  deletion of unmerged branches. Its cases run with
-  `python3 hooks/test_guard_main.py`.
 - `check-public-post.py`: blocks commits and GitHub posts that match a list
   of private patterns, read from `hooks/private-patterns.txt` (gitignored;
   see `private-patterns.example.txt` for the format).
 
-Both run as `PreToolUse` hooks on Bash, registered in `~/.claude/settings.json`.
+It runs as a `PreToolUse` hook on Bash, registered in `~/.claude/settings.json`.
+
+A GitHub ruleset protects `main` where the plan allows one. Elsewhere,
+`protect-main.sh` does, as a `pre-push` hook of git, which receives the exact
+branches of a push. `git push --no-verify` skips it. Its cases run with
+`python3 hooks/test_protect_main.py`.
 
 ## Install
 
     ./install.sh
+    ./install.sh --protect-main <repo>
 
-The script symlinks the skills, hooks and `global/CLAUDE.md` into `~/.claude`,
+The second form only adds `protect-main.sh` to a repo. The first symlinks the skills, hooks and `global/CLAUDE.md` into `~/.claude`,
 and removes the links of skills that no longer exist here.
