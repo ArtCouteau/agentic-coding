@@ -16,6 +16,8 @@ Every finding cites one of:
 
 Your own taste is not evidence. For each new class, function or test, find its nearest existing neighbours and compare: where helpers live, inheritance or composition, how objects are built and passed, names, order within the file, docstrings.
 
+Read changed documentation (standards, ADRs, README) as its reader would: each sentence is true of the code, and clear on first reading. A false or unclear sentence is a finding to be fixed, and needs no other evidence.
+
 ## Kinds of finding
 
 - **Rule**: the code breaks a written rule, or departs from a pattern the repo follows everywhere else. To be fixed.

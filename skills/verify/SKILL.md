@@ -25,7 +25,7 @@ A test goes in the fastest tier it fits: tiers follow cost, not kind. Extend an 
 1. **State the check** the ticket names: the equation, the expected value, and the **tolerance with its origin**, which is round-off, the truncation order or the sampling error. If the ticket makes a physical claim without a check, ask before inventing one. If it has no physics, add no test and go to step 3.
 2. **Red**: write the check through the public interface. Run it and watch it fail because the physics is missing, not because of an import or a typo.
 3. **Implement** until the check passes, running single test files as you go.
-4. **Sabotage**: break the physics on purpose (flip a sign, change a coefficient, drop a term), run the check, and see it fail. Restore the code. A check that survives sabotage guards nothing: strengthen it and repeat.
+4. **Sabotage**: break the physics on purpose (flip a sign, change a coefficient, drop a term), run the check, and see it fail. Restore the code. A check that survives sabotage guards nothing: strengthen it and repeat. When the ticket builds a check that guards many things (a comparison of results, a hook), break each kind of input it claims to guard, starting with past bugs of that kind in the issues and the git log, and report what it misses.
 5. **Clean up** names and duplication with every check passing.
 6. **Prove the effect on results** the ticket declares, as below.
 7. Run the type checker, the linters and the full test suite once.

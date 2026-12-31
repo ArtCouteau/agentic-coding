@@ -12,7 +12,12 @@ The goal is the entire spec implemented on a single **integration branch**, with
 
 The tickets are not a list of steps. They are a **task graph** with blocking relationships between them. This means there is always a **frontier** of tickets which are ready to be grabbed. Only `ready-for-agent` tickets are grabbed; a `ready-for-human` ticket on the frontier goes to the user.
 
-Start every subagent with a fresh context window.
+Start every subagent with a fresh context window. Every prompt to one that writes code carries these **standing constraints**:
+
+- Delete by literal path; put temporary files in a new folder of the scratchpad. The stash is shared between worktrees: commit instead.
+- Pushing and posting on GitHub stay with you, the orchestrator.
+- When a hook or a permission refuses an action, report it, with the command.
+- `Co-Authored-By` names the model that wrote the commit.
 
 Communication to and from subagents should be sparse. Communicate primarily through **context pointers**: to the spec, tickets, research notes, `CODING_STANDARDS.md`, and previous commits. Don't duplicate information already available via pointers.
 
@@ -30,10 +35,9 @@ Communication to and from subagents should be sparse. Communicate primarily thro
    - confirms its worktree is based on the integration branch before starting, and resets onto it if not;
    - reads `CODING_STANDARDS.md` before writing code;
    - calls the Skill tool with `verify` to build the ticket, and returns the report that skill asks for;
-   - merges the integration branch tip into its own branch before reporting done;
-   - runs each git command as its own Bash call, since the worktree guard refuses chained git commands.
+   - merges the integration branch tip into its own branch before reporting done.
 
-   A question the ticket leaves open comes back to you, and from you to the user.
+   A question the ticket leaves open comes back to you, and from you to the user, one decision per question.
 
 5. Once an **implementer subagent** completes, compare its measured effect on results with the ticket's. If they differ, stop that branch and ask the user. Otherwise merge its work to the integration branch with a **merger subagent** on `model: sonnet`: conflicts need judgment.
 
